@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 FROM python:3.10-alpine
 
 # 添加元数据标签
-LABEL maintainer="coderxiu<coderxiu@qq.com>"
+LABEL maintainer="coderxiu<coderxiu@qq.com>, zihluwang<zihlu.wang@onixbyte.com>"
 LABEL description="闲鱼AI客服机器人"
 LABEL version="2.0"
 
@@ -38,7 +38,7 @@ RUN apk add --no-cache \
     tzdata \
     && ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
     && echo Asia/Shanghai > /etc/timezone \
-    # 清理apk缓存
+    # 清理apk缓存 \
     && rm -rf /var/cache/apk/*
 
 # 设置工作目录

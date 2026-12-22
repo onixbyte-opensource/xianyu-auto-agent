@@ -57,7 +57,7 @@ cd xianyu-auto-agent
 #### 安装依赖
 
 ```shell
-pip install -r requirements.txt
+uv sync
 ```
 
 #### 编辑运行配置

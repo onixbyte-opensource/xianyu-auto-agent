@@ -93,6 +93,11 @@ BARK_KEY=
 BARK_SERVER=
 # Bark 消息分组，留空则不指定分组
 BARK_GROUP=
+# Bark 推送加密，留空或 None 表示明文发送
+# 取值与 App「推送加密」设置一致：算法 AES128/AES192/AES256 + 模式 CBC/ECB/GCM，填充仅支持 pkcs7
+BARK_CRYPT_ALGO=None
+# 加密密钥，长度由算法决定：AES128=16、AES192=24、AES256=32 个 ASCII 字符
+BARK_CRYPT_KEY=
 # 通用 Webhook：以 JSON 发送 title 和 content 字段
 GENERIC_WEBHOOK_URL=
 # 通知冷却时间（秒），默认 3600；0 表示每次触发都发送
@@ -100,6 +105,27 @@ NOTIFY_COOLDOWN_SECONDS=3600
 ```
 
 通知状态默认保存在 `data/notification_state.json`，容器部署时 `./data` 已挂载，重启后冷却仍然有效。Token 成功刷新后会清除冷却状态，便于下次异常再次提醒。通知请求超时为 10 秒，发送失败只记录日志，不影响原有 Cookie 更新和退出流程。
+
+#### Bark 推送加密
+
+开启后端到端加密，`title`、`body`、`group` 会先序列化为 JSON 再加密，Bark 服务器与苹果 APNs 都只能看到密文。配置分两步，两侧必须完全一致：
+
+1. iPhone 上打开 Bark 首页 → **推送加密** → 加密设置，选择算法 `AES128`、模式 `CBC`、填充 `pkcs7`，并填入密钥。建议随机生成一个 16 位密钥：
+
+```bash
+python -c "import secrets,string;print(''.join(secrets.choice(string.ascii_letters+string.digits) for _ in range(16)))"
+```
+
+2. 在 `.env` 中填写同样的算法与密钥，然后重启程序：
+
+```bash
+BARK_CRYPT_ALGO=AES128/CBC/PKCS7
+BARK_CRYPT_KEY=上一步生成的密钥
+```
+
+`AES192` 对应 24 个字符、`AES256` 对应 32 个字符；密钥必须是 ASCII 字符，中文或 emoji 会导致长度不符。算法名也可写成 `AES128CBC`、`aes-128-cbc` 等形式，`/`、`-` 等分隔符会被忽略。
+
+CBC 与 GCM 每次推送都会生成随机 IV 并随请求一起发送（`iv` 参数），ECB 不发送 IV。密钥与 App 不一致时手机会显示 `Decryption Failed`；算法名错误或密钥长度不符时，Bark 渠道会直接发送失败并记录日志，不会退回明文发送。
 
 如需验证配置，可在项目根目录执行以下命令，向已配置的渠道发送一条测试通知：
 

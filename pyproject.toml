@@ -1,6 +1,6 @@
 [project]
 name = "xianyu-auto-agent"
-version = "2.0.0"
+version = "1.0.0"
 description = "闲鱼AI客服机器人"
 readme = "README.md"
 requires-python = ">=3.10"
